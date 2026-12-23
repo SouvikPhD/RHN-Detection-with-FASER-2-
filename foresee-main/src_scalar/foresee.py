@@ -85,6 +85,7 @@ class Utility():
         elif pid in ["200553"      ]: return 10.355
         elif pid in ["313", "-313" ]: return 0.895 ######
         elif pid in ["323", "-323" ]: return 0.892 ######
+        elif pid in ["311", "-311" ]: return 0.497 ######
         
         elif pid in ["12","-12","14","-14","16","-16"]:  return 0
 
@@ -403,59 +404,59 @@ class Utility():
         ax.set_ylim(pmin, pmax)
         return plt
 
-    def convert_to_hist_list(self,momenta,weights, do_plot=False, filename=None, prange=[[-5, 0, 100],[ 0, 4, 80]], vmin=None, vmax=None):
-        """
-        Convert list of momenta to 2D histogram, and plot
+    # def convert_to_hist_list(self,momenta,weights, do_plot=False, filename=None, prange=[[-5, 0, 100],[ 0, 4, 80]], vmin=None, vmax=None):
+    #     """
+    #     Convert list of momenta to 2D histogram, and plot
 
-        Parameters
-        ----------
-        momenta: [LorentzVector] / ndarray of length 4 or 2
-            List of 4-momenta
-        weights: numpy array of floats
-            Weights for each entry in the histo
-        do_plot: bool
-            Flag whether to produce a spectrum plot based on the resulting lists or not
-        filename: str / None
-            Output filename for saving results
-        prange: [[float,float,float],[float,float,float]]
-            Lists of min, max and num for t (prange[0]) and p (prange[1])
-        vmin: float
-            Value mapped to 0 for the color map. See matplotlib.colors.LogNorm
-        vmax: float
-            Value mapped to 1 for the color map. See matplotlib.colors.LogNorm
+    #     Parameters
+    #     ----------
+    #     momenta: [LorentzVector] / ndarray of length 4 or 2
+    #         List of 4-momenta
+    #     weights: numpy array of floats
+    #         Weights for each entry in the histo
+    #     do_plot: bool
+    #         Flag whether to produce a spectrum plot based on the resulting lists or not
+    #     filename: str / None
+    #         Output filename for saving results
+    #     prange: [[float,float,float],[float,float,float]]
+    #         Lists of min, max and num for t (prange[0]) and p (prange[1])
+    #     vmin: float
+    #         Value mapped to 0 for the color map. See matplotlib.colors.LogNorm
+    #     vmax: float
+    #         Value mapped to 1 for the color map. See matplotlib.colors.LogNorm
 
-        Returns
-        -------
-            If do_plot, return pyplot object first, then lists of angles w.r.t z-axis, momenta
-            and weights. If do_plot false, only return the lists.
-        """
+    #     Returns
+    #     -------
+    #         If do_plot, return pyplot object first, then lists of angles w.r.t z-axis, momenta
+    #         and weights. If do_plot false, only return the lists.
+    #     """
 
-        #preprocess data
-        if type(momenta[0])==LorentzVector:
-            tx = np.array([np.arctan(mom.pt/mom.pz) for mom in momenta])
-            px = np.array([mom.p for mom in momenta])
-        elif type(momenta) == np.ndarray and len(momenta[0]) == 4:
-            tx = np.array([math.pi/2 if zp==0 else np.arctan(np.sqrt(xp**2+yp**2)/zp) for xp,yp,zp,_ in momenta])
-            px = np.array([np.sqrt(xp**2+yp**2+zp**2) for xp,yp,zp,_ in momenta])
-        elif type(momenta) == np.ndarray and len(momenta[0]) == 2:
-            tx, px = momenta.T
-        else:
-            print ("Error: momenta provided in unknown format!")
+    #     #preprocess data
+    #     if type(momenta[0])==LorentzVector:
+    #         tx = np.array([np.arctan(mom.pt/mom.pz) for mom in momenta])
+    #         px = np.array([mom.p for mom in momenta])
+    #     elif type(momenta) == np.ndarray and len(momenta[0]) == 4:
+    #         tx = np.array([math.pi/2 if zp==0 else np.arctan(np.sqrt(xp**2+yp**2)/zp) for xp,yp,zp,_ in momenta])
+    #         px = np.array([np.sqrt(xp**2+yp**2+zp**2) for xp,yp,zp,_ in momenta])
+    #     elif type(momenta) == np.ndarray and len(momenta[0]) == 2:
+    #         tx, px = momenta.T
+    #     else:
+    #         print ("Error: momenta provided in unknown format!")
 
-        # get_hist_list in
-        list_t, list_p, list_w = self.get_hist_list(tx, px, weights, prange=prange )
+    #     # get_hist_list in
+    #     list_t, list_p, list_w = self.get_hist_list(tx, px, weights, prange=prange )
 
-        # save file ?
-        if filename is not None:
-            print ("save data to file:", filename)
-            np.save(filename,[list_t,list_p,list_w])
+    #     # save file ?
+    #     if filename is not None:
+    #         print ("save data to file:", filename)
+    #         np.save(filename,[list_t,list_p,list_w])
 
-        # plot ?
-        if do_plot:
-            plt=self.make_spectrumplot(list_t, list_p, list_w, prange, vmin=vmin, vmax=vmax)
-            return plt, list_t,list_p,list_w
-        else:
-            return list_t,list_p,list_w
+    #     # plot ?
+    #     if do_plot:
+    #         plt=self.make_spectrumplot(list_t, list_p, list_w, prange, vmin=vmin, vmax=vmax)
+    #         return plt, list_t,list_p,list_w
+    #     else:
+    #         return list_t,list_p,list_w
 
 
 
@@ -1074,7 +1075,7 @@ class Foresee(Utility):
         return particles,weights
     
     # convert list of momenta to 2D histogram, and plot
-    def convert_to_hist_list(self,momenta,weights,luminosity=3000, do_plot=False, filename=None, do_return=False, prange=[[-5, 0, 100],[0, 3, 80]], vmin=None, vmax=None, cmap="hsv"):
+    def convert_to_hist_list(self,momenta,weights,luminosity=3000, do_plot=False, filename=None, do_return=False, prange=[[-5, 0, 100],[0, 4, 80]], vmin=None, vmax=None, cmap="hsv"):
 
         #get data
         tmin, tmax, tnum = prange[0]
@@ -1466,6 +1467,10 @@ class Foresee(Utility):
         self.name = name
         self.slpw = {}
         # self.mzp = mzp
+        
+    def pz_cut(self, unit):
+        if unit == "TeV": return 100   # LLP1/2, in GeV
+        else: return 0                # SHiP, in GeV
 
     def event_passes(self,momentum):
         # obtain 3-momentum
@@ -1474,7 +1479,7 @@ class Foresee(Utility):
         x=float(self.distance/p.z)*p
         if type(x) is np.ndarray: x=Vector3D(x[0],x[1],x[2])
         # check if it passes
-        if eval(self.selection): return True
+        if eval(self.selection) and p.z>self.pz_cut(self.unit): return True
         else:return False
         
     
@@ -1585,7 +1590,7 @@ class Foresee(Utility):
             if key not in extend_to_low_pt_scales: extend_to_low_pt_scales[key] = None
         
         nsignals = np.zeros(len(Us))
-        br = modelD.bfrac(rhns[self.N], mass*mN, xH=0, th=coup, g=model.gBL)
+        br = modelD.bfrac(rhns[self.N], mass, xH=0, th=coup, g=model.gBL)
         p1s = self.decay_in_restframe_2body(1, mass, mass*mN, mass*mN, sample)[0]
         
         # setup different couplings to scan over
@@ -1621,22 +1626,32 @@ class Foresee(Utility):
                     # check if event passes
                     if not (self.event_passes(p1lab) or self.event_passes(p2lab)): continue
                 
-                    if self.event_passes(p1lab):
-                        for iU, U in enumerate(Us):
-                            ctau = ctaus[iU]  
-                            dbar1 = ctau*p1lab.p/(mass*mN)
-                            prob_decay1 = math.exp(-(self.distance)/dbar1)-math.exp(-(self.distance+self.length)/dbar1)
-                            nsignals[iU] += weight_event * prob_decay1 * brN * br * couplingfac
+                    # if self.event_passes(p1lab):
+                    #     for iU, U in enumerate(Us):
+                    #         ctau = ctaus[iU]  
+                    #         dbar1 = ctau*p1lab.p/(mass*mN)
+                    #         prob_decay1 = math.exp(-(self.distance)/dbar1)-math.exp(-(self.distance+self.length)/dbar1)
+                    #         nsignals[iU] += weight_event * prob_decay1 * brN * br * couplingfac
+                        
+                    # if self.event_passes(p2lab):
+                    #     for iU, U in enumerate(Us):
+                    #         ctau = ctaus[iU] 
+                    #         dbar2 = ctau*p2lab.p/(mass*mN)
+                    #         prob_decay2 = math.exp(-(self.distance)/dbar2)-math.exp(-(self.distance+self.length)/dbar2)
+                    #         nsignals[iU] += weight_event * prob_decay2 * brN * br * couplingfac
+                    
+                    if self.event_passes(p1lab): 
+                        dbar1 = ctaus*p1lab.p/(mass*mN)
+                        prob_decay1 = math.exp(-(self.distance)/dbar1)-math.exp(-(self.distance+self.length)/dbar1)
+                        nsignals += weight_event * prob_decay1 * brN * br * couplingfac
                         
                     if self.event_passes(p2lab):
-                        for iU, U in enumerate(Us):
-                            ctau = ctaus[iU] 
-                            dbar2 = ctau*p2lab.p/(mass*mN)
-                            prob_decay2 = math.exp(-(self.distance)/dbar2)-math.exp(-(self.distance+self.length)/dbar2)
-                            nsignals[iU] += weight_event * prob_decay2 * brN * br * couplingfac
+                        dbar2 = ctaus*p2lab.p/(mass*mN)
+                        prob_decay2 = math.exp(-(self.distance)/dbar2)-math.exp(-(self.distance+self.length)/dbar2)
+                        nsignals += weight_event * prob_decay2 * brN * br * couplingfac
                                        
                 
-            return nsignals, Us
+        return nsignals, Us
 
 
     def get_events_interaction(self, mass, energy,
